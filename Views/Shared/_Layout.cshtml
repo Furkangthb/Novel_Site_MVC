@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="tr" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - NovelSite</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+
+@{
+    var username = Context.Session.GetString("Username");
+    var role = Context.Session.GetString("Role");
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+
+<nav class="navbar navbar-expand-md navbar-dark bg-dark border-bottom border-secondary">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-warning" asp-controller="Home" asp-action="Index">
+            📖 NovelSite
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto gap-1">
+                <li class="nav-item">
+                    <a class="nav-link @(currentController == "Home" ? "active" : "")"
+                       asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(currentController == "Novel" ? "active" : "")"
+                       asp-controller="Novel" asp-action="Index">Noveller</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(currentController == "Author" ? "active" : "")"
+                       asp-controller="Author" asp-action="Index">Yazarlar</a>
+                </li>
+            </ul>
+
+            <ul class="navbar-nav ms-auto gap-1 align-items-center">
+                @if (username != null)
+                {
+                    <li class="nav-item">
+                        <span class="nav-link pe-none text-secondary" style="font-size:0.85rem;">
+                            @username
+                            <span class="badge bg-warning text-dark ms-1">@role</span>
+                        </span>
+                    </li>
+                    @if (role == "Author")
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link text-warning" asp-controller="Novel" asp-action="Create">
+                                + Novel Ekle
+                            </a>
+                        </li>
+                    }
+                    <li class="nav-item">
+                        <a asp-controller="Account" asp-action="Logout"
+                           class="btn btn-outline-secondary btn-sm ms-1">Çıkış</a>
+                    </li>
+                }
+                else
+                {
+                    <li class="nav-item">
+                        <a asp-controller="Account" asp-action="Login" class="nav-link">Giriş Yap</a>
+                    </li>
+                    <li class="nav-item">
+                        <a asp-controller="Account" asp-action="Register"
+                           class="btn btn-warning btn-sm ms-1 text-dark fw-bold">Kayıt Ol</a>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    @RenderBody()
+</div>
+
+<footer class="bg-dark border-top border-secondary mt-5 py-3">
+    <div class="container text-center text-muted" style="font-size:0.85rem;">
+        &copy; 2026 NovelSite
+    </div>
+</footer>
+
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

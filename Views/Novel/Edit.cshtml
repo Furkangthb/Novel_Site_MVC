@@ -1,0 +1,56 @@
+@model NovelSiteMVC.Models.Novel
+@{
+    ViewData["Title"] = "Novel Düzenle";
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="text-muted text-decoration-none">← Novellere Dön</a>
+</div>
+
+<div style="max-width:600px;margin:0 auto;">
+    <div class="card bg-dark border-secondary p-4">
+        <h2 class="text-warning mb-4">Novel Düzenle</h2>
+
+        <form asp-action="Edit" method="post">
+            <input type="hidden" name="Id" value="@Model.Id" />
+            <input type="hidden" name="CreatedAt" value="@Model.CreatedAt.ToString("O")" />
+            <div class="mb-3">
+                <label class="form-label text-secondary">Başlık</label>
+                <input type="text" name="Title" value="@Model.Title"
+                       class="form-control bg-dark text-light border-secondary" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label text-secondary">Tür</label>
+                <input type="text" name="Genre" value="@Model.Genre"
+                       class="form-control bg-dark text-light border-secondary" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label text-secondary">Durum</label>
+                <select name="Status" class="form-select bg-dark text-light border-secondary">
+                    @if (Model.Status == "Completed")
+                    {
+                        <option value="Ongoing">Devam Ediyor</option>
+                        <option value="Completed" selected>Tamamlandı</option>
+                    }
+                    else
+                    {
+                        <option value="Ongoing" selected>Devam Ediyor</option>
+                        <option value="Completed">Tamamlandı</option>
+                    }
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="form-label text-secondary">Açıklama</label>
+                <textarea name="Description" rows="4"
+                          class="form-control bg-dark text-light border-secondary">@Model.Description</textarea>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-warning text-dark fw-bold flex-grow-1">
+                    Kaydet
+                </button>
+                <a asp-action="Details" asp-route-id="@Model.Id"
+                   class="btn btn-outline-secondary">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>

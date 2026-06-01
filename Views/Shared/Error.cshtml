@@ -1,0 +1,16 @@
+@model NovelSiteMVC.Models.ErrorViewModel
+@{
+    ViewData["Title"] = "Hata";
+}
+
+<div class="text-center py-5">
+    <div style="font-size:4rem;">💀</div>
+    <h1 class="text-danger mt-3">Bir Hata Oluştu</h1>
+    @if (Model.ShowRequestId)
+    {
+        <p class="text-muted">Request ID: <code>@Model.RequestId</code></p>
+    }
+    <a asp-controller="Home" asp-action="Index" class="btn btn-warning text-dark fw-bold mt-3">
+        Ana Sayfaya Dön
+    </a>
+</div>

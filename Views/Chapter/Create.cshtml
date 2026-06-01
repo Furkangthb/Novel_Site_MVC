@@ -1,0 +1,45 @@
+@model NovelSiteMVC.Models.Chapter
+@{
+    ViewData["Title"] = "Yeni Bölüm";
+    var novel = ViewBag.Novel as NovelSiteMVC.Models.Novel;
+}
+
+<div class="mb-3">
+    <a asp-controller="Novel" asp-action="Details" asp-route-id="@ViewBag.NovelId"
+       class="text-muted text-decoration-none">← @novel?.Title</a>
+</div>
+
+<div style="max-width:700px;margin:0 auto;">
+    <div class="card bg-dark border-secondary p-4">
+        <h2 class="text-warning mb-4">Yeni Bölüm Ekle</h2>
+
+        <form asp-action="Create" method="post">
+            <input type="hidden" name="NovelId" value="@ViewBag.NovelId" />
+            <div class="mb-3">
+                <label class="form-label text-secondary">Bölüm Numarası</label>
+                <input type="number" name="ChapterNumber"
+                       class="form-control bg-dark text-light border-secondary" min="1" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label text-secondary">Başlık</label>
+                <input type="text" name="Title"
+                       class="form-control bg-dark text-light border-secondary" required />
+            </div>
+            <div class="mb-4">
+                <label class="form-label text-secondary">İçerik</label>
+                <textarea name="Content" rows="14"
+                          class="form-control bg-dark text-light border-secondary"
+                          placeholder="Bölüm içeriği..."
+                          style="font-size:1.05rem;line-height:1.7;" required></textarea>
+                <small class="text-muted">Her yeni satır yeni paragraf olarak gösterilir.</small>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-warning text-dark fw-bold flex-grow-1">
+                    Bölümü Kaydet
+                </button>
+                <a asp-controller="Novel" asp-action="Details" asp-route-id="@ViewBag.NovelId"
+                   class="btn btn-outline-secondary">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>

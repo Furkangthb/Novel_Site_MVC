@@ -1,0 +1,24 @@
+@model NovelSiteMVC.Models.Chapter
+@{
+    ViewData["Title"] = "Bölüm Sil";
+}
+
+<div style="max-width:500px;margin:3rem auto;">
+    <div class="card bg-dark border-danger p-4 text-center">
+        <div style="font-size:3rem;">⚠️</div>
+        <h3 class="text-danger mt-2">Bölüm Silinecek</h3>
+        <p class="text-muted mt-2">
+            <strong class="text-light">@Model.Novel?.Title</strong> novelinden
+            <strong class="text-light">@Model.ChapterNumber. @Model.Title</strong>
+            bölümü silinecek.
+        </p>
+        <div class="d-flex gap-2 justify-content-center mt-3">
+            <form asp-action="Delete" method="post">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <button type="submit" class="btn btn-danger px-4">Evet, Sil</button>
+            </form>
+            <a asp-controller="Novel" asp-action="Details" asp-route-id="@Model.NovelId"
+               class="btn btn-outline-secondary px-4">İptal</a>
+        </div>
+    </div>
+</div>

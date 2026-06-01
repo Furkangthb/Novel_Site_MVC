@@ -1,0 +1,79 @@
+@model NovelSiteMVC.Models.Chapter
+@{
+    ViewData["Title"] = Model.Title;
+    var allChapters = (List<NovelSiteMVC.Models.Chapter>)ViewBag.AllChapters;
+    var prev = ViewBag.PrevChapter as NovelSiteMVC.Models.Chapter;
+    var next = ViewBag.NextChapter as NovelSiteMVC.Models.Chapter;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <a asp-controller="Novel" asp-action="Details" asp-route-id="@Model.NovelId"
+       class="text-muted text-decoration-none">← @Model.Novel.Title</a>
+    <div class="dropdown">
+        <button class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+            Bölüm @Model.ChapterNumber: @Model.Title
+        </button>
+        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end"
+            style="max-height:300px;overflow-y:auto;">
+            @foreach (var ch in allChapters)
+            {
+                <li>
+                    <a class="dropdown-item @(ch.Id == Model.Id ? "active" : "")"
+                       asp-action="Read" asp-route-id="@ch.Id">
+                        @ch.ChapterNumber. @ch.Title
+                    </a>
+                </li>
+            }
+        </ul>
+    </div>
+</div>
+
+<div class="card bg-dark border-secondary p-4 p-md-5" style="max-width:760px;margin:0 auto;">
+    <h2 class="text-warning mb-1">
+        Bölüm @Model.ChapterNumber — @Model.Title
+    </h2>
+    <p class="text-muted mb-4" style="font-size:0.85rem;border-bottom:1px solid #2a2a2a;padding-bottom:1rem;">
+        @Model.Novel.Title · @Model.Novel.Author?.FullName · @Model.PublishedAt.ToString("dd MMMM yyyy")
+    </p>
+
+    <div style="font-size:1.15rem;line-height:1.9;color:#d4d0c8;">
+        @foreach (var paragraph in Model.Content.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+        {
+            <p>@paragraph</p>
+        }
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mt-4"
+     style="max-width:760px;margin:0 auto;">
+    @if (prev != null)
+    {
+        <a asp-action="Read" asp-route-id="@prev.Id" class="btn btn-outline-warning">
+            ← @prev.ChapterNumber. @prev.Title
+        </a>
+    }
+    else { <span></span> }
+
+    @if (next != null)
+    {
+        <a asp-action="Read" asp-route-id="@next.Id" class="btn btn-warning text-dark fw-bold">
+            @next.ChapterNumber. @next.Title →
+        </a>
+    }
+</div>
+
+@{
+    var role = Context.Session.GetString("Role");
+    var authorId = Context.Session.GetInt32("AuthorId");
+    var isOwner = role == "Author" && authorId == Model.Novel.AuthorId;
+}
+
+@if (isOwner)
+{
+    <div class="d-flex gap-2 justify-content-center mt-3" style="max-width:760px;margin:0 auto;">
+        <a asp-action="Edit" asp-route-id="@Model.Id"
+           class="btn btn-outline-secondary btn-sm">✏️ Düzenle</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id"
+           class="btn btn-outline-danger btn-sm">🗑 Sil</a>
+    </div>
+}

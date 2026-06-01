@@ -1,0 +1,168 @@
+@model NovelSiteMVC.Models.Novel
+@{
+    ViewData["Title"] = Model.Title;
+    var avgRating = Model.Reviews.Any() ? Model.Reviews.Average(r => r.Rating) : 0;
+    var username = Context.Session.GetString("Username");
+    var role = Context.Session.GetString("Role");
+    var authorId = Context.Session.GetInt32("AuthorId");
+    var isOwner = role == "Author" && authorId == Model.AuthorId;
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="text-muted text-decoration-none">← Novellere Dön</a>
+</div>
+
+<div class="card bg-dark border-secondary p-4 mb-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="d-flex gap-2 mb-2">
+                <span class="badge bg-warning text-dark">@Model.Genre</span>
+                @if (Model.Status == "Completed")
+                { <span class="badge bg-primary">Tamamlandı</span> }
+                else
+                { <span class="badge bg-success">Devam Ediyor</span> }
+            </div>
+            <h1 class="text-light fs-2">@Model.Title</h1>
+            <p class="mb-1">
+                <a asp-controller="Author" asp-action="Details" asp-route-id="@Model.AuthorId"
+                   class="text-warning text-decoration-none">✍️ @Model.Author?.FullName</a>
+            </p>
+            @if (Model.Reviews.Any())
+            {
+                <div class="text-warning mb-2">
+                    @for (int i = 1; i <= 5; i++) { @(i <= Math.Round(avgRating) ? "★" : "☆") }
+                    <small class="text-muted ms-1">
+                        @avgRating.ToString("0.0") (@Model.Reviews.Count yorum)
+                    </small>
+                </div>
+            }
+            <p class="text-secondary mt-3">@Model.Description</p>
+        </div>
+        <div class="col-md-4 mt-3 mt-md-0">
+            <div class="card bg-black border-secondary p-3 mb-2">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Toplam Bölüm</span>
+                    <span class="text-warning fw-bold">@Model.Chapters.Count</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Yorum</span>
+                    <span class="text-light">@Model.Reviews.Count</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Eklenme</span>
+                    <span class="text-light">@Model.CreatedAt.ToString("dd.MM.yyyy")</span>
+                </div>
+            </div>
+            @if (isOwner)
+            {
+                <a asp-action="Edit" asp-route-id="@Model.Id"
+                   class="btn btn-outline-secondary btn-sm w-100 mb-2">✏️ Düzenle</a>
+                <a asp-action="Delete" asp-route-id="@Model.Id"
+                   class="btn btn-outline-danger btn-sm w-100">🗑 Sil</a>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-7">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="text-warning mb-0">Bölümler</h4>
+            @if (isOwner)
+            {
+                <a asp-controller="Chapter" asp-action="Create" asp-route-novelId="@Model.Id"
+                   class="btn btn-warning btn-sm text-dark fw-bold">+ Bölüm Ekle</a>
+            }
+        </div>
+        @if (!Model.Chapters.Any())
+        {
+            <p class="text-muted">Henüz bölüm eklenmemiş.</p>
+        }
+        else
+        {
+            <div class="card bg-dark border-secondary">
+                @foreach (var chapter in Model.Chapters)
+                {
+                    <div class="d-flex justify-content-between align-items-center p-3 border-bottom border-secondary">
+                        <div>
+                            <span class="text-muted me-2">@chapter.ChapterNumber.</span>
+                            <a asp-controller="Chapter" asp-action="Read" asp-route-id="@chapter.Id"
+                               class="text-light text-decoration-none">@chapter.Title</a>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <small class="text-muted">@chapter.PublishedAt.ToString("dd.MM.yy")</small>
+                            @if (isOwner)
+                            {
+                                <a asp-controller="Chapter" asp-action="Edit" asp-route-id="@chapter.Id"
+                                   class="btn btn-outline-secondary btn-sm py-0 px-2">✏️</a>
+                                <a asp-controller="Chapter" asp-action="Delete" asp-route-id="@chapter.Id"
+                                   class="btn btn-outline-danger btn-sm py-0 px-2">🗑</a>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="col-md-5">
+        <h4 class="text-warning">Yorumlar</h4>
+        @if (!Model.Reviews.Any())
+        {
+            <p class="text-muted">Henüz yorum yapılmamış.</p>
+        }
+        else
+        {
+            <div class="d-flex flex-column gap-2 mb-3">
+                @foreach (var review in Model.Reviews.OrderByDescending(r => r.CreatedAt))
+                {
+                    <div class="card bg-dark border-secondary p-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="fw-bold text-light">@review.ReviewerName</span>
+                            <span class="text-warning">
+                                @for (int i = 1; i <= 5; i++) { @(i <= review.Rating ? "★" : "☆") }
+                            </span>
+                        </div>
+                        <p class="mb-0 text-muted">@review.Comment</p>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (username != null)
+        {
+            <h6 class="text-muted mb-2">YORUM EKLE</h6>
+            <form asp-controller="Novel" asp-action="AddReview" method="post">
+                <input type="hidden" name="novelId" value="@Model.Id" />
+                <div class="mb-2">
+                    <input type="text" name="reviewerName" value="@username"
+                           class="form-control bg-dark text-light border-secondary" required />
+                </div>
+                <div class="mb-2">
+                    <textarea name="comment" class="form-control bg-dark text-light border-secondary"
+                              rows="3" placeholder="Yorumunuz..." required></textarea>
+                </div>
+                <div class="mb-2">
+                    <select name="rating" class="form-select bg-dark text-light border-secondary">
+                        <option value="5">★★★★★ — Mükemmel</option>
+                        <option value="4">★★★★☆ — İyi</option>
+                        <option value="3">★★★☆☆ — Orta</option>
+                        <option value="2">★★☆☆☆ — Kötü</option>
+                        <option value="1">★☆☆☆☆ — Berbat</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-warning w-100 text-dark fw-bold">
+                    Yorumu Gönder
+                </button>
+            </form>
+        }
+        else
+        {
+            <div class="card bg-dark border-secondary p-3 text-center">
+                <p class="text-muted mb-2">Yorum yapmak için giriş yapmalısın.</p>
+                <a asp-controller="Account" asp-action="Login"
+                   class="btn btn-warning btn-sm text-dark fw-bold">Giriş Yap</a>
+            </div>
+        }
+    </div>
+</div>

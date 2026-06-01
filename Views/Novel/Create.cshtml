@@ -1,0 +1,46 @@
+@model NovelSiteMVC.Models.Novel
+@{
+    ViewData["Title"] = "Yeni Novel";
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="text-muted text-decoration-none">← Novellere Dön</a>
+</div>
+
+<div style="max-width:600px;margin:0 auto;">
+    <div class="card bg-dark border-secondary p-4">
+        <h2 class="text-warning mb-4">Yeni Novel Ekle</h2>
+
+        <form asp-action="Create" method="post">
+            <div class="mb-3">
+                <label class="form-label text-secondary">Başlık</label>
+                <input type="text" name="Title"
+                       class="form-control bg-dark text-light border-secondary" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label text-secondary">Tür (Genre)</label>
+                <input type="text" name="Genre"
+                       class="form-control bg-dark text-light border-secondary"
+                       placeholder="Fantasy, Romance, Action..." required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label text-secondary">Durum</label>
+                <select name="Status" class="form-select bg-dark text-light border-secondary">
+                    <option value="Ongoing">Devam Ediyor</option>
+                    <option value="Completed">Tamamlandı</option>
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="form-label text-secondary">Açıklama</label>
+                <textarea name="Description" rows="4"
+                          class="form-control bg-dark text-light border-secondary" required></textarea>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-warning text-dark fw-bold flex-grow-1">
+                    Oluştur
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>

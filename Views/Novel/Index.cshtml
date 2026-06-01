@@ -1,0 +1,110 @@
+@model List<NovelSiteMVC.Models.Novel>
+@{
+    ViewData["Title"] = "Noveller";
+    var role = Context.Session.GetString("Role");
+    var authorId = Context.Session.GetInt32("AuthorId");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="text-warning">Tüm Noveller</h2>
+    @if (role == "Author")
+    {
+        <a asp-action="Create" class="btn btn-warning text-dark fw-bold">+ Yeni Novel</a>
+    }
+</div>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-5">
+        <input type="text" name="search" value="@ViewBag.Search"
+               class="form-control bg-dark text-light border-secondary"
+               placeholder="Novel veya yazar ara..." />
+    </div>
+    <div class="col-md-3">
+        <select name="genre" class="form-select bg-dark text-light border-secondary">
+            <option value="">Tüm Türler</option>
+            @foreach (var g in (List<string>)ViewBag.Genres)
+            {
+                if (ViewBag.Genre == g)
+                { <option value="@g" selected>@g</option> }
+                else
+                { <option value="@g">@g</option> }
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select name="status" class="form-select bg-dark text-light border-secondary">
+            <option value="">Tüm Durumlar</option>
+            @if (ViewBag.Status == "Ongoing")
+            {
+                <option value="Ongoing" selected>Devam Ediyor</option>
+                <option value="Completed">Tamamlandı</option>
+            }
+            else if (ViewBag.Status == "Completed")
+            {
+                <option value="Ongoing">Devam Ediyor</option>
+                <option value="Completed" selected>Tamamlandı</option>
+            }
+            else
+            {
+                <option value="Ongoing">Devam Ediyor</option>
+                <option value="Completed">Tamamlandı</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-warning text-dark w-100">Ara</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">✕</a>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="text-center py-5 text-muted">
+        <p style="font-size:3rem;">🔍</p>
+        <p>Sonuç bulunamadı.</p>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var novel in Model)
+        {
+            var isOwner = role == "Author" && authorId == novel.AuthorId;
+            <div class="col-md-6 col-lg-4">
+                <div class="card bg-dark border-secondary h-100">
+                    <div class="card-body d-flex flex-column gap-2">
+                        <div class="d-flex justify-content-between">
+                            <span class="badge bg-warning text-dark">@novel.Genre</span>
+                            @if (novel.Status == "Completed")
+                            { <span class="badge bg-primary">Tamamlandı</span> }
+                            else
+                            { <span class="badge bg-success">Devam Ediyor</span> }
+                        </div>
+                        <h5 class="card-title text-light">@novel.Title</h5>
+                        <div class="text-warning" style="font-size:0.9rem;">✍️ @novel.Author?.FullName</div>
+                        <p class="card-text text-secondary"
+                           style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">
+                            @novel.Description
+                        </p>
+                        <div class="d-flex align-items-center mt-auto pt-2 border-top border-secondary">
+                            <small class="text-muted me-auto">
+                                @novel.Chapters.Count Bölüm · @novel.Reviews.Count Yorum
+                            </small>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a asp-action="Details" asp-route-id="@novel.Id"
+                               class="btn btn-outline-warning btn-sm flex-grow-1">Detay</a>
+                            @if (isOwner)
+                            {
+                                <a asp-action="Edit" asp-route-id="@novel.Id"
+                                   class="btn btn-outline-secondary btn-sm">✏️</a>
+                                <a asp-action="Delete" asp-route-id="@novel.Id"
+                                   class="btn btn-outline-danger btn-sm">🗑</a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
