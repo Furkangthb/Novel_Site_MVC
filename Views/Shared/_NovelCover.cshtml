@@ -1,0 +1,18 @@
+@model NovelSiteMVC.Models.Novel
+@{
+    var height = ViewData["Height"]?.ToString() ?? "180px";
+    var cssClass = ViewData["CssClass"]?.ToString() ?? "w-100 rounded object-fit-cover";
+}
+
+@if (!string.IsNullOrEmpty(Model.CoverImagePath))
+{
+    <img src="@Model.CoverImagePath" alt="@Model.Title kapak" class="@cssClass"
+         style="height:@height;" />
+}
+else
+{
+    <div class="@cssClass d-flex align-items-center justify-content-center bg-black border border-secondary rounded text-muted"
+         style="height:@height;font-size:2.5rem;">
+        📖
+    </div>
+}

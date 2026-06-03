@@ -13,23 +13,29 @@
             </p>
         </div>
 
-        @if (ViewBag.Error != null)
+        @if (TempData["Success"] != null)
         {
-            <div class="alert alert-danger">@ViewBag.Error</div>
+            <div class="alert alert-success">@TempData["Success"]</div>
         }
 
         <form asp-action="Login" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-3" role="alert"></div>
+
             <div class="mb-3">
-                <label class="form-label text-secondary">Kullanıcı Adı</label>
-                <input type="text" name="Username" class="form-control bg-dark text-light border-secondary" required />
+                <label asp-for="Username" class="form-label text-secondary"></label>
+                <input asp-for="Username" class="form-control bg-dark text-light border-secondary" />
                 <span asp-validation-for="Username" class="text-danger small"></span>
             </div>
             <div class="mb-4">
-                <label class="form-label text-secondary">Şifre</label>
-                <input type="password" name="Password" class="form-control bg-dark text-light border-secondary" required />
+                <label asp-for="Password" class="form-label text-secondary"></label>
+                <input asp-for="Password" class="form-control bg-dark text-light border-secondary" />
                 <span asp-validation-for="Password" class="text-danger small"></span>
             </div>
             <button type="submit" class="btn btn-warning w-100 fw-bold text-dark">Giriş Yap</button>
         </form>
     </div>
 </div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

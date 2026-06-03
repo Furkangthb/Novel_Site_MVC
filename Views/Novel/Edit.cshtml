@@ -11,9 +11,22 @@
     <div class="card bg-dark border-secondary p-4">
         <h2 class="text-warning mb-4">Novel Düzenle</h2>
 
-        <form asp-action="Edit" method="post">
+        <form asp-action="Edit" method="post" enctype="multipart/form-data">
             <input type="hidden" name="Id" value="@Model.Id" />
             <input type="hidden" name="CreatedAt" value="@Model.CreatedAt.ToString("O")" />
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-3" role="alert"></div>
+
+            <div class="mb-3">
+                <label class="form-label text-secondary">Mevcut Kapak</label>
+                <partial name="_NovelCover" model="Model" view-data='new ViewDataDictionary(ViewData) { { "Height", "160px" } }' />
+            </div>
+            <div class="mb-3">
+                <label class="form-label text-secondary">Yeni Kapak Resmi <span class="text-muted">(isteğe bağlı)</span></label>
+                <input type="file" name="coverImage" accept="image/jpeg,image/png,image/webp"
+                       class="form-control bg-dark text-light border-secondary" />
+                <div class="form-text text-muted">Boş bırakırsanız mevcut kapak korunur.</div>
+            </div>
             <div class="mb-3">
                 <label class="form-label text-secondary">Başlık</label>
                 <input type="text" name="Title" value="@Model.Title"

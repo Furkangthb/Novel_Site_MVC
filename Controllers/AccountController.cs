@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using NovelSiteMVC.Data;
 using NovelSiteMVC.Models;
 
@@ -12,6 +13,8 @@ namespace NovelSiteMVC.Controllers
         {
             _context = context;
         }
+
+       
 
         public IActionResult Login()
         {
@@ -29,7 +32,7 @@ namespace NovelSiteMVC.Controllers
 
             if (user == null || !BCrypt.Net.BCrypt.Verify(model.Password, user.PasswordHash))
             {
-                ViewBag.Error = "Kullanıcı adı veya şifre hatalı.";
+                ModelState.AddModelError(string.Empty, "Kullanıcı adı veya şifre hatalı.");
                 return View(model);
             }
 
@@ -41,6 +44,7 @@ namespace NovelSiteMVC.Controllers
 
             return RedirectToAction("Index", "Home");
         }
+
 
         public IActionResult Register()
         {
@@ -62,7 +66,7 @@ namespace NovelSiteMVC.Controllers
 
             if (_context.Users.Any(u => u.Username == model.Username))
             {
-                ViewBag.Error = "Bu kullanıcı adı zaten alınmış.";
+                ModelState.AddModelError(nameof(model.Username), "Bu kullanıcı adı zaten alınmış.");
                 return View(model);
             }
 
@@ -88,13 +92,86 @@ namespace NovelSiteMVC.Controllers
             _context.Users.Add(user);
             _context.SaveChanges();
 
+            TempData["Success"] = "Kayıt başarılı! Şimdi giriş yapabilirsiniz.";
             return RedirectToAction("Login");
         }
+
 
         public IActionResult Logout()
         {
             HttpContext.Session.Clear();
             return RedirectToAction("Login");
+        }
+
+
+        public IActionResult Profile()
+        {
+            var username = HttpContext.Session.GetString("Username");
+            if (username == null)
+                return RedirectToAction("Login");
+
+            var userId = HttpContext.Session.GetInt32("UserId");
+            var user = _context.Users
+                .Include(u => u.Author)
+                .FirstOrDefault(u => u.Id == userId);
+
+            if (user == null)
+                return RedirectToAction("Login");
+
+            var vm = new ProfileViewModel
+            {
+                Username = user.Username,
+                Role = user.Role,
+                FullName = user.Author?.FullName,
+                Bio = user.Author?.Bio
+            };
+
+            return View(vm);
+        }
+
+        [HttpPost]
+        public IActionResult Profile(ProfileViewModel model)
+        {
+            var username = HttpContext.Session.GetString("Username");
+            if (username == null)
+                return RedirectToAction("Login");
+
+            if (string.IsNullOrWhiteSpace(model.NewPassword))
+            {
+                ModelState.Remove("NewPassword");
+                ModelState.Remove("ConfirmPassword");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                model.Username = username;
+                model.Role = HttpContext.Session.GetString("Role") ?? "Reader";
+                return View(model);
+            }
+
+            var userId = HttpContext.Session.GetInt32("UserId");
+            var user = _context.Users
+                .Include(u => u.Author)
+                .FirstOrDefault(u => u.Id == userId);
+
+            if (user == null)
+                return RedirectToAction("Login");
+
+            if (!string.IsNullOrWhiteSpace(model.NewPassword))
+            {
+                user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.NewPassword);
+            }
+
+            if (user.Role == "Author" && user.Author != null)
+            {
+                user.Author.FullName = model.FullName ?? user.Author.FullName;
+                user.Author.Bio = model.Bio ?? string.Empty;
+            }
+
+            _context.SaveChanges();
+
+            TempData["Success"] = "Profiliniz başarıyla güncellendi.";
+            return RedirectToAction("Profile");
         }
     }
 }

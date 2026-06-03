@@ -71,7 +71,8 @@ else
         {
             var isOwner = role == "Author" && authorId == novel.AuthorId;
             <div class="col-md-6 col-lg-4">
-                <div class="card bg-dark border-secondary h-100">
+                <div class="card bg-dark border-secondary h-100 overflow-hidden">
+                    <partial name="_NovelCover" model="novel" view-data='new ViewDataDictionary(ViewData) { { "Height", "160px" }, { "CssClass", "w-100 object-fit-cover" } }' />
                     <div class="card-body d-flex flex-column gap-2">
                         <div class="d-flex justify-content-between">
                             <span class="badge bg-warning text-dark">@novel.Genre</span>

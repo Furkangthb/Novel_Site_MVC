@@ -10,6 +10,7 @@ namespace NovelSiteMVC.Models
         public string Description { get; set; } = string.Empty;
         public string Genre { get; set; } = string.Empty;
         public string Status { get; set; } = "Ongoing";
+        public string? CoverImagePath { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 
         public int AuthorId { get; set; }

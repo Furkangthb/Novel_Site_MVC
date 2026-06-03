@@ -11,7 +11,15 @@
     <div class="card bg-dark border-secondary p-4">
         <h2 class="text-warning mb-4">Yeni Novel Ekle</h2>
 
-        <form asp-action="Create" method="post">
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-3" role="alert"></div>
+
+            <div class="mb-3">
+                <label class="form-label text-secondary">Kapak Resmi <span class="text-muted">(isteğe bağlı)</span></label>
+                <input type="file" name="coverImage" accept="image/jpeg,image/png,image/webp"
+                       class="form-control bg-dark text-light border-secondary" />
+                <div class="form-text text-muted">JPG, PNG veya WebP · en fazla 5 MB</div>
+            </div>
             <div class="mb-3">
                 <label class="form-label text-secondary">Başlık</label>
                 <input type="text" name="Title"

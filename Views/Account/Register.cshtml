@@ -13,51 +13,52 @@
             </p>
         </div>
 
-        @if (ViewBag.Error != null)
-        {
-            <div class="alert alert-danger">@ViewBag.Error</div>
-        }
-
         <form asp-action="Register" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-3" role="alert"></div>
+
             <div class="mb-3">
-                <label class="form-label text-secondary">Kullanıcı Adı</label>
-                <input type="text" name="Username" class="form-control bg-dark text-light border-secondary" required />
+                <label asp-for="Username" class="form-label text-secondary"></label>
+                <input asp-for="Username" class="form-control bg-dark text-light border-secondary" />
+                <span asp-validation-for="Username" class="text-danger small"></span>
             </div>
             <div class="mb-3">
-                <label class="form-label text-secondary">Şifre</label>
-                <input type="password" name="Password" class="form-control bg-dark text-light border-secondary" required />
+                <label asp-for="Password" class="form-label text-secondary"></label>
+                <input asp-for="Password" class="form-control bg-dark text-light border-secondary" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
             </div>
             <div class="mb-3">
-                <label class="form-label text-secondary">Rol</label>
+                <label asp-for="Role" class="form-label text-secondary"></label>
                 <div class="d-flex gap-2">
                     <div class="flex-grow-1 border border-warning rounded p-3 text-center"
                          id="cardReader" onclick="selectRole('Reader')" style="cursor:pointer;">
                         <div style="font-size:1.5rem;">📚</div>
                         <div class="text-light">Okuyucu</div>
                         <small class="text-muted">Oku, yorum yap</small>
-                        <input type="radio" name="Role" value="Reader" id="roleReader"
-                               checked style="display:none;" />
+                        <input type="radio" asp-for="Role" value="Reader" id="roleReader"
+                               style="display:none;" />
                     </div>
                     <div class="flex-grow-1 border border-secondary rounded p-3 text-center"
                          id="cardAuthor" onclick="selectRole('Author')" style="cursor:pointer;">
                         <div style="font-size:1.5rem;">✍️</div>
                         <div class="text-light">Yazar</div>
                         <small class="text-muted">Novel yaz</small>
-                        <input type="radio" name="Role" value="Author" id="roleAuthor"
+                        <input type="radio" asp-for="Role" value="Author" id="roleAuthor"
                                style="display:none;" />
                     </div>
                 </div>
+                <span asp-validation-for="Role" class="text-danger small d-block mt-1"></span>
             </div>
 
             <div id="authorFields" style="display:none;">
                 <div class="mb-3">
-                    <label class="form-label text-secondary">Ad Soyad</label>
-                    <input type="text" name="FullName" id="fullName"
+                    <label asp-for="FullName" class="form-label text-secondary"></label>
+                    <input asp-for="FullName" id="fullName"
                            class="form-control bg-dark text-light border-secondary" />
+                    <span asp-validation-for="FullName" class="text-danger small"></span>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label text-secondary">Biyografi <span class="text-muted">(isteğe bağlı)</span></label>
-                    <textarea name="Bio" class="form-control bg-dark text-light border-secondary"
+                    <label asp-for="Bio" class="form-label text-secondary">Biyografi <span class="text-muted">(isteğe bağlı)</span></label>
+                    <textarea asp-for="Bio" class="form-control bg-dark text-light border-secondary"
                               rows="3"></textarea>
                 </div>
             </div>
@@ -68,6 +69,7 @@
 </div>
 
 @section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
 <script>
 function selectRole(role) {
     document.getElementById('roleReader').checked = role === 'Reader';
@@ -79,5 +81,8 @@ function selectRole(role) {
     fields.style.display = role === 'Author' ? 'block' : 'none';
     fullName.required = role === 'Author';
 }
+document.addEventListener('DOMContentLoaded', function () {
+    selectRole(document.getElementById('roleAuthor').checked ? 'Author' : 'Reader');
+});
 </script>
 }

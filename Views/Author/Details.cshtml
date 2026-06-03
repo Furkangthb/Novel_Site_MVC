@@ -35,7 +35,8 @@ else
         @foreach (var novel in Model.Novels)
         {
             <div class="col-md-6">
-                <div class="card bg-dark border-secondary h-100">
+                <div class="card bg-dark border-secondary h-100 overflow-hidden">
+                    <partial name="_NovelCover" model="novel" view-data='new ViewDataDictionary(ViewData) { { "Height", "120px" }, { "CssClass", "w-100 object-fit-cover" } }' />
                     <div class="card-body">
                         <div class="d-flex justify-content-between mb-2">
                             <span class="badge bg-warning text-dark">@novel.Genre</span>

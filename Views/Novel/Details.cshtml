@@ -13,8 +13,11 @@
 </div>
 
 <div class="card bg-dark border-secondary p-4 mb-4">
-    <div class="row">
-        <div class="col-md-8">
+    <div class="row g-4">
+        <div class="col-md-3 col-lg-2">
+            <partial name="_NovelCover" model="Model" view-data='new ViewDataDictionary(ViewData) { { "Height", "220px" } }' />
+        </div>
+        <div class="col-md-5 col-lg-6">
             <div class="d-flex gap-2 mb-2">
                 <span class="badge bg-warning text-dark">@Model.Genre</span>
                 @if (Model.Status == "Completed")
@@ -38,7 +41,7 @@
             }
             <p class="text-secondary mt-3">@Model.Description</p>
         </div>
-        <div class="col-md-4 mt-3 mt-md-0">
+        <div class="col-md-4">
             <div class="card bg-black border-secondary p-3 mb-2">
                 <div class="d-flex justify-content-between mb-2">
                     <span class="text-muted">Toplam Bölüm</span>
